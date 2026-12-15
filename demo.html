@@ -96,15 +96,20 @@ window.addEventListener('error',function(e){var b=document.getElementById('err')
 --dial1:#f6e7bd;--dial2:#d8be86;--dink:#3a2412;--dinkm:#6b4a2b;--dline:rgba(58,36,18,.65);
 --key1:#f1e8d2;--key2:#cbbd9b;--keytext:#4a3420;--keysh:#7e7255;--tray:#0c0b0a;--knobA:#52504c;--knobB:#1b1a18;--cap1:#4a4743;--cap2:#161513;--mark:#f1e8d6;
 --screw:#3a3733;--shadow:rgba(0,0,0,.6);--red:#c8101a;
-position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(--rt-ar-bottom,88px);width:min(780px,96vw);z-index:99990;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;font-family:inherit;color:var(--ink)}
+position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:99990;opacity:0;pointer-events:none;background:rgba(6,5,4,.84);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);transition:opacity .45s ease;font-family:inherit;color:var(--ink)}
 .rt-ar[data-theme=light]{--noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");--wood:linear-gradient(90deg,rgba(0,0,0,.18),transparent 12%,transparent 88%,rgba(0,0,0,.18)),repeating-linear-gradient(91deg,#b98750 0 3px,#ad7b45 3px 5px,#c4925a 5px 10px,#b4814a 10px 12px,#bb8a52 12px 19px);
 --p1:#f4ecda;--p2:#e5d9be;--ink:#2a2118;--mute:#7b6d58;--line:rgba(60,40,20,.22);--tick:rgba(60,40,20,.55);
 --cloth:#c2a87e;--clothink:#2a1f10;--plate:#f6efdd;--dial1:#fff7de;--dial2:#ecd9a6;--tray:#a89c82;
 --knobA:#f4f1ea;--knobB:#aaa598;--cap1:#fff;--cap2:#c7c1b3;--mark:#2a2118;--screw:#b3ab99;--shadow:rgba(0,0,0,.3)}
-.rt-ar.is-open{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.rt-ar.is-open{opacity:1;pointer-events:auto}
+.rt-ar__case{flex:none;width:min(780px,calc(100vw - 16px));transform:scale(var(--rt-ar-scale,1)) translateY(26px);transform-origin:50% 50%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.rt-ar.is-open .rt-ar__case{transform:scale(var(--rt-ar-scale,1))}
+/* radyo açıkken alttaki oynatıcı çubuğu aşağı kayıp gizlenir, kapanınca yerine döner */
+html.rt-ar-anim [data-ux-player],html.rt-ar-anim [data-rt-player]{transition:transform .5s cubic-bezier(.2,.8,.2,1)!important}
+html.rt-ar-open [data-ux-player],html.rt-ar-open [data-rt-player]{transform:translateY(125%)!important}
 .rt-ar *{box-sizing:border-box}
-.rt-ar__case{position:relative;padding:12px 15px 0;border-radius:14px 14px 0 0;background:var(--noise),var(--wood);box-shadow:0 -14px 40px var(--shadow),inset 0 1px 0 rgba(255,255,255,.18)}
-.rt-ar__inner{position:relative;border-radius:6px 6px 0 0;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5)}
+.rt-ar__case{position:relative;padding:12px 15px 15px;border-radius:14px;background:var(--noise),var(--wood);box-shadow:0 30px 90px var(--shadow),inset 0 1px 0 rgba(255,255,255,.18)}
+.rt-ar__inner{position:relative;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5)}
 .rt-ar__cloth{position:relative;height:86px;background-color:var(--cloth);background-image:var(--noise),repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.24) 0 1px,transparent 1px 3px);box-shadow:inset 0 -10px 14px rgba(0,0,0,.4),inset 0 6px 10px rgba(0,0,0,.35)}
 .rt-ar__logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:42px;padding:7px 18px;border-radius:4px;background:var(--plate);border:1px solid var(--bz2);box-shadow:inset 0 0 0 2px var(--plate),inset 0 0 0 3px rgba(200,160,90,.55),0 2px 5px rgba(0,0,0,.55)}
 .rt-ar__logo img{display:none;height:100%;width:auto}
@@ -216,22 +221,24 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
 .rt-ar__preset[aria-pressed=true]{transform:translateY(3px);background:linear-gradient(180deg,#d9cca9,#e6dcc0);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
 .rt-ar-open[aria-pressed=true]{color:#e50914}
 @media (prefers-reduced-motion:reduce){.rt-ar,.rt-ar *{transition:none!important}}
-@media (max-width:640px){
-.rt-ar{overflow-y:auto;overscroll-behavior:contain;max-height:calc(100vh - var(--rt-ar-bottom,0px) - 6px)}
-.rt-ar__case{padding:8px 8px 0}
-.rt-ar__body{padding:14px 10px 16px}
-.rt-ar__main{grid-template-columns:1fr 1fr;gap:14px 10px}
-.rt-ar__center{grid-column:1/-1;order:-1;gap:12px}
-.rt-ar__vu{width:100%}
-.rt-ar__ring{width:76px;height:76px}.rt-ar__knob{width:56px;height:56px}
-.rt-ar__preset{width:30px;height:38px}.rt-ar__step{width:32px;height:32px}
-.rt-ar__tagr{display:none}
-.rt-ar__mark{font-size:6px;letter-spacing:0}
-.rt-ar__readout{grid-template-columns:auto 1fr}
-.rt-ar__name{text-align:right}
-.rt-ar__glass{padding:10px 12px}
-.rt-ar__dial{margin-left:26px}.rt-ar__tag{left:-26px}
-.rt-ar__logo{height:34px;padding:5px 12px}}
+.rt-ar.is-compact .rt-ar__case{padding:8px}
+.rt-ar.is-compact .rt-ar__body{padding:14px 10px 16px}
+.rt-ar.is-compact .rt-ar__main{grid-template-columns:1fr 1fr;gap:14px 10px}
+.rt-ar.is-compact .rt-ar__center{grid-column:1/-1;order:-1;gap:12px}
+.rt-ar.is-compact .rt-ar__vu{width:100%}
+.rt-ar.is-compact .rt-ar__ring{width:76px;height:76px}
+.rt-ar.is-compact .rt-ar__knob{width:56px;height:56px}
+.rt-ar.is-compact .rt-ar__preset{width:30px;height:38px}
+.rt-ar.is-compact .rt-ar__step{width:32px;height:32px}
+.rt-ar.is-compact .rt-ar__tagr{display:none}
+.rt-ar.is-compact .rt-ar__mark{font-size:6px;letter-spacing:0}
+.rt-ar.is-compact .rt-ar__readout{grid-template-columns:auto 1fr}
+.rt-ar.is-compact .rt-ar__name{text-align:right}
+.rt-ar.is-compact .rt-ar__glass{padding:10px 12px}
+.rt-ar.is-compact .rt-ar__dial{margin-left:26px}
+.rt-ar.is-compact .rt-ar__tag{left:-26px}
+.rt-ar.is-compact .rt-ar__logo{height:34px;padding:5px 12px}
+:fullscreen.rt-ar,.rt-ar:-webkit-full-screen{width:100%;height:100%}
 `;
 
     const FM_MIN = 88, FM_MAX = 108;
@@ -291,13 +298,44 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
 
     // ---- sayfadaki oynatıcıyı sürme ----
     const api = () => (window.RadioTEDUPlayer && window.RadioTEDUPlayer.version === 1 ? window.RadioTEDUPlayer : null);
-    const isPlaying = () => (api() ? Boolean(api().getState()?.playing) : Boolean(playerEl()?.classList.contains('is-playing')));
-    const currentId = () => (api() ? api().getState()?.stationId : pick('favorite')?.dataset.id) || null;
+    // Sitenin getState() çağrısı 'radiotedu:playerstate' olayını da yayınlıyor; dinleyicimiz tekrar getState
+    // çağırırsa sonsuz döngü (Maximum call stack) olur. İç içe çağrıda önbellekteki durum döner.
+    let stateBusy = false, stateCache = null;
+    const stateOf = () => {
+        const a = api();
+        if (!a) return null;
+        if (stateBusy) return stateCache;
+        stateBusy = true;
+        try { stateCache = a.getState() || stateCache; } finally { stateBusy = false; }
+        return stateCache;
+    };
+    const isPlaying = () => (api() ? Boolean(stateOf()?.playing) : Boolean(playerEl()?.classList.contains('is-playing')));
+    const currentId = () => (api() ? stateOf()?.stationId : pick('favorite')?.dataset.id) || null;
     const toggle = () => (api() ? api().toggle() : pick('toggle')?.click());
 
     // İstasyon listesi: sayfadaki butonlardan {id, title, click()} nesneleri (aynı id tek kez)
     const cleanTitle = (t) => String(t || '').replace(/\s+(Dinle|Listen|Play)\s*$/i, '').trim();
+    // Kanal listesi sitenin kendi REST uç noktasından gelir (sayfada kanal butonu olmasa da çalışır)
+    let remoteStations = null, remoteTried = 0;
+    const loadStations = () => {
+        if (Date.now() - remoteTried < 10000) return;
+        remoteTried = Date.now();
+        fetch('/wp-json/radiotedu/v1/stations', { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((list) => {
+                if (!Array.isArray(list)) return;
+                const clean = list.filter((x) => x && x.id && x.title).map((x) => ({ id: String(x.id), title: String(x.title) }));
+                if (clean.length) { remoteStations = clean; if (typeof sync === 'function' && panel) sync(); }
+            })
+            .catch(() => { /* ağ yok / aynı kaynak değil: sayfadaki butonlar kullanılır */ });
+    };
+    const playById = (id) => {
+        const btn = document.querySelector(`[data-ux-play-station="${id}"],[data-rt-play="station"][data-id="${id}"]`);
+        if (btn) btn.click();
+        else if (api() && api().playStationById) api().playStationById(id);
+    };
     const stationButtons = () => {
+        if (remoteStations) return remoteStations.map((x) => ({ dataset: { id: x.id, title: x.title }, click: () => playById(x.id) }));
         const raw = [...document.querySelectorAll('[data-ux-play-station],[data-rt-play="station"]')].map((b) => ({
             el: b,
             id: b.dataset.uxPlayStation || b.dataset.id,
@@ -418,9 +456,26 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
     const histHtml = (l) => `<div class="rt-ar__vu"><div class="rt-ar__vuface rt-ar__cardface">
         <span class="rt-ar__cardlabel">${l.hist}</span><ul class="rt-ar__hist"></ul></div></div>`;
 
+    // Çalan şarkı: sitenin kendi canlı yayın bilgisi (/stations/{id}/live), çalan kanal için 15 sn'de bir yenilenir
+    const live = {};   // id -> { title, artist, artwork, at }
+    const loadLive = () => {
+        const id = currentId();
+        if (!id || (live[id] && Date.now() - live[id].at < 12000)) return;
+        live[id] = Object.assign({ at: Date.now() }, live[id]);
+        fetch(`/wp-json/radiotedu/v1/stations/${encodeURIComponent(id)}/live?player=1`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (!d) return;
+                live[id] = { at: Date.now(), title: String(d.track || '').trim(), artist: String(d.artist || '').trim(), artwork: String(d.artwork_url || '') };
+                if (typeof sync === 'function' && panel) sync();
+            })
+            .catch(() => { /* ağ yok: sayfadaki oynatıcıdan okunur */ });
+    };
     const readTrack = () => {
-        const st = api()?.getState();
+        const st = stateOf();
         const art = pick('art');
+        const lv = live[currentId()];
+        if (lv && lv.title) return { title: lv.title, artist: lv.artist, artwork: lv.artwork };
         return {
             title: String(pick('title')?.textContent || st?.title || '').trim(),
             artist: String(pick('subtitle')?.textContent || st?.subtitle || '').trim(),
@@ -489,6 +544,7 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
         const l = L();
         const root = el('div', 'rt-ar');
         root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-modal', 'true');
         root.setAttribute('aria-label', l.open);
         root.dataset.theme = detectTheme();
         root.innerHTML = `
@@ -565,6 +621,7 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
     const pct = (mhz) => `${((mhz - FM_MIN) / (FM_MAX - FM_MIN)) * 100}%`;
 
     const sync = () => {
+        loadLive();
         noteTrack();
         if (!panel || !ui) return;
         ui.root.dataset.theme = detectTheme();
@@ -652,20 +709,48 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
 
     // ---- aç / kapa ----
     const setPressed = (v) => document.querySelectorAll('[data-rt-analog-open]').forEach((n) => n.setAttribute('aria-pressed', String(v)));
+    // radyoyu ekrana sığacak kadar büyüt (en fazla 2,4 kat)
+    const isPhone = () => Boolean(window.matchMedia && matchMedia('(pointer: coarse)').matches) && Math.min(window.innerWidth, window.innerHeight) <= 820;
+    // Telefon dik tutulunca dikey (sütunlu) düzen, yan çevrilince yatay düzen; ikisi de ekrana sığacak şekilde ölçeklenir.
     const position = () => {
-        const bar = playerEl();
-        if (panel && bar) panel.style.setProperty('--rt-ar-bottom', `${Math.round(window.innerHeight - bar.getBoundingClientRect().top)}px`);
+        const c = panel?.querySelector('.rt-ar__case');
+        if (!c) return;
+        panel.classList.toggle('is-compact', window.innerHeight > window.innerWidth && window.innerWidth <= 640);
+        if (!c.offsetWidth) return;
+        const k = Math.max(0.4, Math.min((window.innerWidth - 24) / c.offsetWidth, (window.innerHeight - 24) / c.offsetHeight, 2.4));
+        panel.style.setProperty('--rt-ar-scale', k.toFixed(3));
     };
+    // telefonda tam ekran (tarayıcı çubukları gizlenir); yön kilidi yok, telefonun duruşunu izler
+    const enterPhoneMode = () => {
+        if (!isPhone() || !panel) return;
+        try {
+            const rq = panel.requestFullscreen || panel.webkitRequestFullscreen;
+            if (rq) { const r = rq.call(panel, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+        } catch (err) { /* desteklenmiyor: normal kaplayan panel */ }
+        setTimeout(position, 350);
+    };
+    const leavePhoneMode = () => {
+        try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (err) { /* yok say */ }
+    };
+    let animTimer = 0;
     function open() {
+        loadStations();
         if (!panel) panel = build();
         position();
         lastId = currentId(); // panel kapalıyken olan değişiklikte cızırtı çıkmasın
         sync();
+        clearTimeout(animTimer);
+        enterPhoneMode();
+        document.documentElement.classList.add('rt-ar-anim', 'rt-ar-open');
         requestAnimationFrame(() => panel.classList.add('is-open'));
         setPressed(true);
     }
     function close() {
         panel?.classList.remove('is-open');
+        document.documentElement.classList.remove('rt-ar-open');
+        leavePhoneMode();
+        clearTimeout(animTimer);
+        animTimer = setTimeout(() => document.documentElement.classList.remove('rt-ar-anim'), 700);
         setPressed(false);
     }
     const isOpen = () => Boolean(panel?.classList.contains('is-open'));
@@ -696,10 +781,12 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
     document.addEventListener('click', (e) => {
         if (e.target.closest?.('[data-rt-analog-open]')) { e.preventDefault(); isOpen() ? close() : open(); }
         // panelin kendi çağırdığı (sentetik) tıklamalar paneli kapatmasın
-        else if (e.isTrusted && isOpen() && !e.target.closest('.rt-ar') && !e.target.closest(PLAYER)) close();
+        else if (e.isTrusted && isOpen() && e.target === panel) close(); // boş (karartılmış) alana tıklayınca kapat
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && isOpen()) close(); });
     window.addEventListener('resize', position);
+    window.addEventListener('orientationchange', () => setTimeout(position, 250));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isOpen() && isPhone()) close(); else position(); });
     document.addEventListener('radiotedu:playerstate', () => { noteTrack(); sync(); });
     document.addEventListener('radiotedu:routechange', ensureLauncher);
     document.addEventListener('radiotedu:playerready', ensureLauncher);
@@ -717,7 +804,10 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureLauncher, { once: true });
     else ensureLauncher();
+    loadStations();
     noteTrack();
+    // şarkı değişimini yakalamak için 15 sn'de bir canlı yayın bilgisini yenile (radyo açıkken)
+    setInterval(() => { if (isOpen() && !document.hidden) { loadLive(); sync(); } }, 15000);
 })();
 
 </script>
