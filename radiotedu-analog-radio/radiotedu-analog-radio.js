@@ -226,8 +226,19 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
 
     // ---- sayfadaki oynatıcıyı sürme ----
     const api = () => (window.RadioTEDUPlayer && window.RadioTEDUPlayer.version === 1 ? window.RadioTEDUPlayer : null);
-    const isPlaying = () => (api() ? Boolean(api().getState()?.playing) : Boolean(playerEl()?.classList.contains('is-playing')));
-    const currentId = () => (api() ? api().getState()?.stationId : pick('favorite')?.dataset.id) || null;
+    // Sitenin getState() çağrısı 'radiotedu:playerstate' olayını da yayınlıyor; dinleyicimiz tekrar getState
+    // çağırırsa sonsuz döngü (Maximum call stack) olur. İç içe çağrıda önbellekteki durum döner.
+    let stateBusy = false, stateCache = null;
+    const stateOf = () => {
+        const a = api();
+        if (!a) return null;
+        if (stateBusy) return stateCache;
+        stateBusy = true;
+        try { stateCache = a.getState() || stateCache; } finally { stateBusy = false; }
+        return stateCache;
+    };
+    const isPlaying = () => (api() ? Boolean(stateOf()?.playing) : Boolean(playerEl()?.classList.contains('is-playing')));
+    const currentId = () => (api() ? stateOf()?.stationId : pick('favorite')?.dataset.id) || null;
     const toggle = () => (api() ? api().toggle() : pick('toggle')?.click());
 
     // İstasyon listesi: sayfadaki butonlardan {id, title, click()} nesneleri (aynı id tek kez)
@@ -354,7 +365,7 @@ position:fixed;left:50%;transform:translateX(-50%) translateY(14px);bottom:var(-
         <span class="rt-ar__cardlabel">${l.hist}</span><ul class="rt-ar__hist"></ul></div></div>`;
 
     const readTrack = () => {
-        const st = api()?.getState();
+        const st = stateOf();
         const art = pick('art');
         return {
             title: String(pick('title')?.textContent || st?.title || '').trim(),
